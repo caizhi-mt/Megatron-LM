@@ -22,6 +22,7 @@ from megatron.core.transformer.transformer_config import TransformerConfig
 
 try:
     from megatron.core.extensions.transformer_engine import te_checkpoint
+    from transformer_engine.pytorch.cpu_offload import get_fine_grained_offload_handler
 
     HAVE_TE = True
 except ImportError:
@@ -249,6 +250,9 @@ class MoELayer(BaseMoELayer):
                 dispatched_input, probs, residual
             )
             output = self.combine(output, shared_expert_output)
+            if self.config.offload_moe_fc1_input:
+                get_fine_grained_offload_handler().launch_offload('fc1_inp')
+
             return output, mlp_bias
 
         if self.moe_layer_recompute:
