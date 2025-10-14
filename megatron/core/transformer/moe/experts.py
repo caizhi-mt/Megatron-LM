@@ -42,6 +42,7 @@ from megatron.core.transformer.utils import (
 try:
 
     from megatron.core.extensions.transformer_engine import Fp8Padding, Fp8Unpadding
+    from transformer_engine.pytorch.cpu_offload import set_offloading_param, LaunchReloadFunction
 
     HAVE_TE = True
 
@@ -769,7 +770,8 @@ class TEGroupedMLP(MegatronModule):
             permuted_probs = torch.ones_like(permuted_probs)
 
         intermediate_parallel, bias_parallel = self.linear_fc1(
-            permuted_local_hidden_states, tokens_per_expert
+            permuted_local_hidden_states, tokens_per_expert,
+            fine_grained_offload=self.config.offload_moe_fc1_input,
         )
 
         def bias_act_func(intermediate_parallel, bias_parallel, permuted_probs):
@@ -828,6 +830,10 @@ class TEGroupedMLP(MegatronModule):
         # upad and concat the output
         if self.config.fp8:
             output = self.fp8_unpadding(output, actual_tokens_per_expert)
+
+        if self.config.offload_moe_fc1_input:
+            output = LaunchReloadFunction.apply(output, 'fc1_inp')
+
 
         return output, output_bias
 
