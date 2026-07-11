@@ -250,7 +250,7 @@ class MoELayer(BaseMoELayer):
                 dispatched_input, probs, residual
             )
             output = self.combine(output, shared_expert_output)
-            if self.config.offload_moe_fc1_input:
+            if getattr(self.config, "offload_moe_fc1_input", False):
                 get_fine_grained_offload_handler().launch_offload('fc1_inp')
 
             return output, mlp_bias

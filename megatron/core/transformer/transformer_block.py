@@ -389,13 +389,13 @@ class TransformerBlock(MegatronModule):
                             inference_context=None,
                             packed_seq_params=packed_seq_params,
                         )
-                        if self.config.offload_moe_fc1_input:
+                        if getattr(self.config, "offload_moe_fc1_input", False):
                             hidden_states = FineGrainedOffloadLayerCounter.apply(hidden_states)
                             hidden_states = make_viewless_tensor(
                                 inp=hidden_states, requires_grad=True, keep_graph=True
                             )
 
-                if self.config.offload_moe_fc1_input:
+                if getattr(self.config, "offload_moe_fc1_input", False):
                     get_fine_grained_offload_handler().end_microbatch()
                 return hidden_states, context
 
@@ -605,14 +605,14 @@ class TransformerBlock(MegatronModule):
                     ):
                         hidden_states = self.group_prefetch_offload_commit_async(hidden_states)
 
-                    if self.config.offload_moe_fc1_input:
+                    if getattr(self.config, "offload_moe_fc1_input", False):
 
                         hidden_states = FineGrainedOffloadLayerCounter.apply(hidden_states)
                         hidden_states = make_viewless_tensor(
                             inp=hidden_states, requires_grad=True, keep_graph=True
                         )
 
-                if self.config.offload_moe_fc1_input:
+                if getattr(self.config, "offload_moe_fc1_input", False):
                     get_fine_grained_offload_handler().end_microbatch()
 
         # Final layer norm.

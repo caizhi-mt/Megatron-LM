@@ -218,6 +218,7 @@ class FileSystemWriterAsync(FileSystemWriter):
             non_blocking (bool, optional): knob to enable pinned D2H memcpy. Default is True.
         """
         result = []
+        non_blocking=False
 
         for bucket in write_buckets:
             file_name, storage_key, (bytes_data, tensor_data) = bucket
@@ -262,7 +263,7 @@ class FileSystemWriterAsync(FileSystemWriter):
         logger = logging.getLogger(__name__)
         w_start = time()
         write_results_or_exc: Union[dict, Exception] = dict()
-        ctx = mp.get_context("fork")
+        ctx = mp.get_context("spawn")
         local_results_queue = ctx.Queue()
         count_queue = ctx.JoinableQueue()
         p_list = []

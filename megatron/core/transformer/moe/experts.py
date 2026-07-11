@@ -771,7 +771,7 @@ class TEGroupedMLP(MegatronModule):
 
         intermediate_parallel, bias_parallel = self.linear_fc1(
             permuted_local_hidden_states, tokens_per_expert,
-            fine_grained_offload=self.config.offload_moe_fc1_input,
+            fine_grained_offload=getattr(self.config, "offload_moe_fc1_input", False),
         )
 
         def bias_act_func(intermediate_parallel, bias_parallel, permuted_probs):
@@ -831,7 +831,7 @@ class TEGroupedMLP(MegatronModule):
         if self.config.fp8:
             output = self.fp8_unpadding(output, actual_tokens_per_expert)
 
-        if self.config.offload_moe_fc1_input:
+        if getattr(self.config, "offload_moe_fc1_input", False):
             output = LaunchReloadFunction.apply(output, 'fc1_inp')
 
 

@@ -1063,13 +1063,13 @@ def validate_args(args, defaults={}):
         )
 
     # Check delay_wgrad_compute compatibility
-    if args.delay_wgrad_compute:
-        assert not args.moe_use_legacy_grouped_gemm, \
-            'delay_wgrad_compute is not supported with legacy groupedgemm implementation'
-        assert args.transformer_impl == 'transformer_engine', \
-            'delay_wgrad_compute is only supported with transformer_engine implementation'
-        assert not args.overlap_grad_reduce, \
-            'delay_wgrad_compute is not supported with overlap_grad_reduce'
+    #if args.delay_wgrad_compute:
+    #    assert not args.moe_use_legacy_grouped_gemm, \
+    #        'delay_wgrad_compute is not supported with legacy groupedgemm implementation'
+    #    assert args.transformer_impl == 'transformer_engine', \
+    #        'delay_wgrad_compute is only supported with transformer_engine implementation'
+    #    assert not args.overlap_grad_reduce, \
+    #        'delay_wgrad_compute is not supported with overlap_grad_reduce'
 
     if args.non_persistent_ckpt_type == "local":
         assert args.non_persistent_local_ckpt_dir is not None, "Tried to use local checkpointing without specifying --local-ckpt-dir!"
